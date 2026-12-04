@@ -119,7 +119,7 @@ function AppointmentEditor({
     <Modal
       open
       title={initial ? `Запись №${initial.id}` : 'Новая запись'}
-      description={initial ? 'Изменение записи, созданной в кабинете.' : 'Создание записи на приём.'}
+      description={initial ? 'Изменения сохранятся в кабинете и отправятся в Archimed.' : 'Создание записи на приём.'}
       onClose={onClose}
       size="lg"
       footer={
@@ -350,12 +350,6 @@ export default function AdminAppointmentsPage() {
   };
 
   const openEdit = (appointment: AdminAppointment) => {
-    if (appointment.source !== 'local') {
-      setActionError(
-        'Записи из Archimed доступны только для просмотра. Изменять и отменять можно только записи, созданные в кабинете.',
-      );
-      return;
-    }
     setEditorError(null);
     setEditor({ mode: 'edit', appointment });
   };
@@ -391,11 +385,6 @@ export default function AdminAppointmentsPage() {
 
   const handleCancel = async () => {
     if (!cancelTarget) return;
-    if (cancelTarget.source !== 'local') {
-      setActionError('Записи из Archimed нельзя отменить из кабинета.');
-      setCancelTarget(null);
-      return;
-    }
     setBusy(true);
     setActionError(null);
     try {
@@ -419,11 +408,6 @@ export default function AdminAppointmentsPage() {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    if (deleteTarget.source !== 'local') {
-      setActionError('Записи из Archimed нельзя удалить из кабинета.');
-      setDeleteTarget(null);
-      return;
-    }
     setBusy(true);
     setActionError(null);
     try {
@@ -503,9 +487,10 @@ export default function AdminAppointmentsPage() {
         </Alert>
       )}
       <Alert tone="info" className="mb-4">
-        Записи с меткой <span className="font-semibold">Archimed</span> синхронизированы с
-        медицинской системой и доступны только для просмотра. Изменять, отменять и удалять
-        можно только записи с меткой <span className="font-semibold">Локальная</span>.
+        Изменения в записях с меткой <span className="font-semibold">Archimed</span> отправляются в
+        медицинскую систему. Если Archimed отклонит правку (например, приём уже завершён), бэкенд
+        покажет причину. Записи с меткой <span className="font-semibold">Локальная</span> хранятся
+        только в кабинете.
       </Alert>
 
       <Card>
@@ -633,27 +618,21 @@ export default function AdminAppointmentsPage() {
                       </td>
                       {isManager && (
                         <td className="whitespace-nowrap px-4 py-3">
-                          {appointment.source === 'local' ? (
-                            <div className="flex gap-1.5">
-                              <Button size="sm" onClick={() => openEdit(appointment)}>Изменить</Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="text-red-600 hover:bg-red-50"
-                                onClick={() => {
-                                  setActionError(null);
-                                  setCancelReason('');
-                                  setCancelTarget(appointment);
-                                }}
-                              >
-                                Отменить
-                              </Button>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-gray-400" title="Записи Archimed доступны только для просмотра">
-                              Только просмотр
-                            </span>
-                          )}
+                          <div className="flex gap-1.5">
+                            <Button size="sm" onClick={() => openEdit(appointment)}>Изменить</Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-red-600 hover:bg-red-50"
+                              onClick={() => {
+                                setActionError(null);
+                                setCancelReason('');
+                                setCancelTarget(appointment);
+                              }}
+                            >
+                              Отменить
+                            </Button>
+                          </div>
                         </td>
                       )}
                     </tr>
@@ -732,8 +711,10 @@ export default function AdminAppointmentsPage() {
         title="Удалить запись?"
         message={
           <>
-            Запись №{deleteTarget?.id} ({deleteTarget?.patient_name}) будет удалена из базы
-            кабинета. Если для неё был создан талон Archimed, он также будет удалён.
+            Запись №{deleteTarget?.id} ({deleteTarget?.patient_name}) будет удалена.
+            {deleteTarget?.source === 'archimed'
+              ? ' Талон также будет удалён в медицинской системе Archimed.'
+              : ' Он хранится только в базе кабинета.'}
           </>
         }
         confirmLabel="Удалить"
