@@ -37,7 +37,7 @@ const ARCHIMED_CATEGORIES_ENABLED = false;
 // TTL — это время, в течение которого данные считаются свежими и не запрашиваются
 // повторно. После него список обновляется из Archimed (см. getDoctors/getServices).
 const DOCTORS_CACHE_KEY = "archimed_doctors_v6";
-const SERVICES_CACHE_KEY = "archimed_services_v3";
+const SERVICES_CACHE_KEY = "archimed_services_v4";
 const DOCTORS_CACHE_TTL_MS = 5 * 60 * 1000; // 5 минут
 const SERVICES_CACHE_TTL_MS = 5 * 60 * 1000; // 5 минут
 const MAX_CACHE_AGE_MS = 30 * 24 * 60 * 60 * 1000; // храним данные не дольше 30 дней
@@ -53,10 +53,14 @@ const OLD_DOCTORS_CACHE_KEYS = [
 const OLD_SERVICES_CACHE_KEYS = [
   "archimed_services_v1",
   "archimed_services_v2",
-]; // Clean up old caches after switching to v3
+  "archimed_services_v3",
+]; // v3 мог содержать неполный прайс (500 услуг из-за падения пагинации)
 const DEFAULT_API_PAGE_LIMIT = 500; // Increased page size to reduce number of requests
 const MAX_API_PAGES = 50; // hard cap to prevent runaway loops
-const PARALLEL_PAGES = 10; // Increased parallel batches for faster loading
+// Бэкенд не выдерживает 10 параллельных тяжёлых страниц (обрывает соединение,
+// сам перезапускается). Проверено локально: 3 параллельных запроса стабильны,
+// упавшие страницы добираются повторной попыткой.
+const PARALLEL_PAGES = 3;
 
 // Archimed помечает услуги, которые не должны отображаться на сайте.
 // Если поле отсутствует (старый бэкенд) — считаем услугу видимой.
@@ -713,34 +717,46 @@ class ArchimedService {
           pagesToFetch.push(p);
         }
 
+        const fetchPage = async (page: number): Promise<ApiService[]> => {
+          const response = await this.request<{
+            data: ApiService[];
+            total: number | string;
+            page: number;
+            limit: number;
+          }>(`/services?page=${page}&limit=${limit}`, {
+            timeoutMs: DEFAULT_REQUEST_TIMEOUT_MS,
+          });
+          return response?.data || [];
+        };
+
         // Process pages in parallel batches
         for (let i = 0; i < pagesToFetch.length; i += PARALLEL_PAGES) {
           const batch = pagesToFetch.slice(i, i + PARALLEL_PAGES);
           const results = await Promise.all(
             batch.map(async (page) => {
               try {
-                const response = await this.request<{
-                  data: ApiService[];
-                  total: number | string;
-                  page: number;
-                  limit: number;
-                }>(`/services?page=${page}&limit=${limit}`, {
-                  timeoutMs: DEFAULT_REQUEST_TIMEOUT_MS,
-                });
-                return response?.data || [];
+                return await fetchPage(page);
               } catch (pageError) {
-                console.warn(
-                  `Error fetching services page ${page}:`,
-                  pageError,
-                );
-                return [];
+                // Бэкенд при перегрузке обрывает соединение; повторная
+                // попытка через паузу обычно проходит. Раньше упавшие
+                // страницы молча терялись — на сайте оставалось 500 услуг.
+                try {
+                  await new Promise((resolve) => setTimeout(resolve, 800));
+                  return await fetchPage(page);
+                } catch (retryError) {
+                  console.warn(
+                    `Error fetching services page ${page}:`,
+                    retryError,
+                  );
+                  return null;
+                }
               }
             }),
           );
 
           // Merge results from this batch
           for (const pageData of results) {
-            if (pageData.length > 0) {
+            if (pageData && pageData.length > 0) {
               all.push(...pageData.filter(isServiceVisible));
             }
           }
@@ -749,7 +765,9 @@ class ArchimedService {
           if (onProgress) onProgress(all.length, total, [...all]);
 
           // Check if we got a partial page (indicates last page)
-          const lastBatchHadPartial = results.some((r) => r.length < limit);
+          const lastBatchHadPartial = results.some(
+            (r) => r !== null && r.length < limit,
+          );
           if (lastBatchHadPartial) {
             return all;
           }

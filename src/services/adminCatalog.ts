@@ -16,6 +16,8 @@ export interface DoctorInput {
   category?: string;
   phone?: string;
   info?: string;
+  /** data URL (сжатое JPEG) или URL фотографии; '' — удалить фото-оверрайд. */
+  photo?: string;
 }
 
 export interface ServiceInput {
@@ -87,6 +89,29 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
 }
 
 const adminCatalogService = {
+  /** Загружает фото врача (multipart) и возвращает путь вида /uploads/doctors/.... */
+  async uploadDoctorPhoto(blob: Blob, filename = "doctor.jpg"): Promise<string> {
+    const form = new FormData();
+    form.append("photo", blob, filename);
+    const response = await fetch("/api/admin/catalog/doctors/photo", {
+      method: "POST",
+      credentials: "include",
+      // Content-Type не ставим: boundary для multipart генерирует браузер.
+      headers: { Accept: "application/json" },
+      body: form,
+    });
+    const payload: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new AdminCatalogError(response.status, errorMessageFrom(response.status, payload));
+    }
+    const data = (payload && typeof payload === "object" && "data" in payload
+      ? (payload as { data: unknown }).data
+      : payload) as { url?: string } | null;
+    const url = data?.url;
+    if (!url) throw new AdminCatalogError(500, "Бэкенд не вернул URL загруженного фото.");
+    return url;
+  },
+
   createDoctor(data: DoctorInput): Promise<ArchimedDoctor> {
     return request<ArchimedDoctor>("/api/admin/catalog/doctors", {
       method: "POST",

@@ -52,9 +52,15 @@ const MANAGE_ROLES: SessionRole[] = [
   'senior_manager',
 ];
 const CABINET_ROLES: SessionRole[] = [...MANAGE_ROLES, 'doctor'];
+/** Просмотр всех записей клиники — только администраторы. */
+const APPOINTMENTS_ROLES: SessionRole[] = ['admin', 'senior_manager'];
 
 export function canManageCabinet(user: SessionUser | null): boolean {
   return !!user && MANAGE_ROLES.includes(user.role);
+}
+
+export function canViewAppointments(user: SessionUser | null): boolean {
+  return !!user && APPOINTMENTS_ROLES.includes(user.role);
 }
 
 export function canAccessCabinet(user: SessionUser | null): boolean {

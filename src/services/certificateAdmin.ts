@@ -84,6 +84,38 @@ export interface RefundCertificateResponse {
   refundId?: string;
 }
 
+export interface CreateCertificateRequest {
+  nominalAmount: number;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  expiresAt?: string;
+  notifyEmail?: boolean;
+}
+
+export interface CreateCertificateResponse {
+  message: string;
+  certificate: AdminCertificate;
+  paymentUrl?: string;
+}
+
+export class CertificateApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "CertificateApiError";
+    this.status = status;
+  }
+}
+
+export function isCertificateBackendMissing(error: unknown): boolean {
+  return (
+    error instanceof CertificateApiError &&
+    (error.status === 404 || error.status === 405 || error.status === 501)
+  );
+}
+
 /** Строка таблицы транзакций (аналог списка в кабинете банка). */
 export interface CertificateTransactionRow {
   id: string;
@@ -162,10 +194,13 @@ class CertificateAdminService {
   private async parseApiError(response: Response): Promise<never> {
     const errorData = await response.json().catch(() => ({} as Record<string, unknown>));
     if (response.status === 401 || response.status === 403) {
-      throw new Error("Unauthorized: войдите в аккаунт сотрудника, чтобы работать с сертификатами.");
+      throw new CertificateApiError(
+        response.status,
+        "Unauthorized: войдите в аккаунт сотрудника, чтобы работать с сертификатами.",
+      );
     }
     const message = String(errorData.message ?? `HTTP ${response.status}`);
-    throw new Error(message);
+    throw new CertificateApiError(response.status, message);
   }
 
   private getFallbackCertificates(): AdminCertificate[] {
@@ -680,6 +715,81 @@ class CertificateAdminService {
       certificate: this.normalizeCertificate(rawCert),
       refundId: typeof json.refundId === "string" ? json.refundId : undefined,
     };
+  }
+
+  /** Выпуск сертификата сотрудником (без оплаты через банк). */
+  async createCertificate(payload: CreateCertificateRequest): Promise<CreateCertificateResponse> {
+    if (this.fallbackModeEnabled) {
+      throw new Error("Выпуск сертификатов недоступен в локальном режиме без авторизации.");
+    }
+
+    const response = await fetch(`${this.apiBase}/admin/create`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      await this.parseApiError(response);
+    }
+
+    const json = await response.json().catch(() => ({} as Record<string, unknown>));
+    const rawCert = json.certificate && typeof json.certificate === "object"
+      ? (json.certificate as Record<string, unknown>)
+      : (json as Record<string, unknown>);
+
+    return {
+      message: String(json.message ?? "Сертификат выпущен"),
+      certificate: this.normalizeCertificate(rawCert),
+      paymentUrl: typeof json.paymentUrl === "string" ? json.paymentUrl : undefined,
+    };
+  }
+
+  /** Блокировка/разблокировка сертификата. */
+  async setCertificateBlocked(code: string, blocked: boolean): Promise<AdminCertificate> {
+    if (this.fallbackModeEnabled) {
+      throw new Error("Блокировка сертификатов недоступна в локальном режиме без авторизации.");
+    }
+
+    const response = await fetch(
+      `${this.apiBase}/admin/${encodeURIComponent(code)}/${blocked ? "block" : "unblock"}`,
+      {
+        method: "POST",
+        headers: this.getAuthHeaders(),
+        credentials: "include",
+      },
+    );
+
+    if (!response.ok) {
+      await this.parseApiError(response);
+    }
+
+    const json = await response.json().catch(() => ({} as Record<string, unknown>));
+    const rawCert = json.certificate && typeof json.certificate === "object"
+      ? (json.certificate as Record<string, unknown>)
+      : (json as Record<string, unknown>);
+    return this.normalizeCertificate(rawCert);
+  }
+
+  /** Удаление сертификата (только admin/staff). */
+  async deleteCertificate(code: string): Promise<void> {
+    if (this.fallbackModeEnabled) {
+      throw new Error("Удаление сертификатов недоступно в локальном режиме без авторизации.");
+    }
+
+    const response = await fetch(
+      `${this.apiBase}/admin/${encodeURIComponent(code)}`,
+      {
+        method: "DELETE",
+        headers: this.getAuthHeaders(),
+        credentials: "include",
+      },
+    );
+
+    if (!response.ok) {
+      await this.parseApiError(response);
+    }
   }
 }
 

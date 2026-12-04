@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import type { DoctorInput, ServiceInput } from '../services/adminCatalog';
 import type { ApiService, ArchimedDoctor } from '../types/cms';
+import { compressImageToDataUrl } from './admin/utils';
 
 type Tab = 'doctors' | 'prices' | 'services';
 
@@ -60,26 +61,68 @@ const labelClass = 'block text-sm font-medium text-gray-700 mb-1';
 const actionClass =
   'px-2.5 py-1 text-xs font-medium rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed';
 
-function DoctorEditor({
+export function DoctorEditor({
   initial,
   submitting,
   error,
   onSubmit,
   onClose,
+  currentPhotoUrl,
+  onUploadPhoto,
 }: {
   initial: DoctorInput;
   submitting: boolean;
   error: string | null;
   onSubmit: (input: DoctorInput) => void;
   onClose: () => void;
+  /** Текущее фото врача (из Archimed или оверрайда) — для предпросмотра. */
+  currentPhotoUrl?: string | null;
+  /** Загрузка на бэкенд (multipart). Без него фото уйдёт data URL в теле формы. */
+  onUploadPhoto?: (file: File) => Promise<string>;
 }) {
   const [form, setForm] = useState<DoctorInput>(initial);
+  const [photoData, setPhotoData] = useState<string | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const set = (key: keyof DoctorInput, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
 
+  const previewUrl = photoData
+    ? photoData
+    : photoRemoved
+      ? null
+      : (currentPhotoUrl ?? null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoError(null);
+    try {
+      if (onUploadPhoto) {
+        // Предпочитаем multipart-загрузку: в оверрайд кладётся лёгкий URL.
+        setPhotoUploading(true);
+        setPhotoData(await onUploadPhoto(file));
+      } else {
+        // Fallback: сжимаем в data URL и отправляем в теле формы.
+        setPhotoData(await compressImageToDataUrl(file));
+      }
+      setPhotoRemoved(false);
+    } catch (photoErrorValue) {
+      setPhotoError(
+        photoErrorValue instanceof Error
+          ? photoErrorValue.message
+          : 'Не удалось загрузить изображение.',
+      );
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit({
+    const payload: DoctorInput = {
       ...form,
       name: form.name?.trim() ?? '',
       name1: form.name1?.trim() ?? '',
@@ -89,7 +132,16 @@ function DoctorEditor({
       category: form.category?.trim() ?? '',
       phone: form.phone?.trim() ?? '',
       info: form.info?.trim() ?? '',
-    });
+      // Фото отправляем, только если пользователь его менял: иначе в оверрайд
+      // попадёт тяжёлый base64 BMP из Archimed вместо реального изменения.
+      // Пустая строка означает «удалить фото».
+      ...(photoData
+        ? { photo: photoData }
+        : photoRemoved
+          ? { photo: '' }
+          : {}),
+    };
+    onSubmit(payload);
   };
 
   return (
@@ -111,6 +163,63 @@ function DoctorEditor({
               {error}
             </div>
           )}
+          <div>
+            <span className={labelClass}>Фотография</span>
+            <div className="flex items-center gap-4">
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-gray-200 bg-gray-100">
+                {previewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={previewUrl} alt="Фото врача" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-2xl text-gray-400">
+                    +
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(event) => {
+                    void handleFile(event.target.files?.[0]);
+                    event.target.value = '';
+                  }}
+                />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={submitting || photoUploading}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={actionClass}
+                  >
+                    {photoUploading
+                      ? 'Загружаем…'
+                      : previewUrl
+                        ? 'Заменить фото'
+                        : 'Загрузить фото'}
+                  </button>
+                  {previewUrl && (
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => {
+                        setPhotoData(null);
+                        setPhotoRemoved(true);
+                        setPhotoError(null);
+                      }}
+                      className={actionClass}
+                    >
+                      Удалить фото
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-gray-500">JPG, PNG или WebP. Сожмём автоматически.</p>
+                {photoError && <p className="text-xs text-red-600">{photoError}</p>}
+              </div>
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label htmlFor="catalog-doctor-last" className={labelClass}>Фамилия *</label>
@@ -161,7 +270,7 @@ function DoctorEditor({
   );
 }
 
-function ServiceEditor({
+export function ServiceEditor({
   initial,
   submitting,
   error,

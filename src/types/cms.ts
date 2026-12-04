@@ -77,6 +77,8 @@ export interface ArchimedDoctor {
   scientific_degree: string;
   user_id: number;
   photo: string | null;
+  /** Готовый для <img src> адрес: data URL из Archimed или /uploads/... оверрайда. */
+  photo_url?: string | null;
   address: string;
   building_name: string;
   building_web_name: string | null;

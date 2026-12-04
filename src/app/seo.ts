@@ -120,6 +120,31 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
       'Панель сотрудника клиники Алдан: записи пациентов, сертификаты и управление справочниками.',
     noindex: true,
   },
+  '/personal-cabinet/appointments': {
+    title: 'Записи на приём — Панель сотрудника',
+    description: 'Управление записями пациентов клиники Алдан.',
+    noindex: true,
+  },
+  '/personal-cabinet/certificates': {
+    title: 'Сертификаты — Панель сотрудника',
+    description: 'Выпуск, списание и возврат подарочных сертификатов клиники Алдан.',
+    noindex: true,
+  },
+  '/personal-cabinet/doctors': {
+    title: 'Врачи — Панель сотрудника',
+    description: 'Справочник врачей клиники Алдан.',
+    noindex: true,
+  },
+  '/personal-cabinet/services': {
+    title: 'Услуги — Панель сотрудника',
+    description: 'Справочник услуг клиники Алдан.',
+    noindex: true,
+  },
+  '/personal-cabinet/prices': {
+    title: 'Прайс — Панель сотрудника',
+    description: 'Управление ценами на услуги клиники Алдан.',
+    noindex: true,
+  },
 };
 
 /**
