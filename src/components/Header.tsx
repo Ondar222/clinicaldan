@@ -201,12 +201,12 @@ export default function Header() {
                 </Link>
               </li>
               <li>
-                <Link
+                {/* <Link
                   to="/login"
                   className="nav-underline text-dark text-[11px] lg:text-xs hover:text-primary transition-colors whitespace-nowrap px-0.5"
                 >
                   Вход
-                </Link>
+                </Link> */}
               </li>
               <li>
                 <Link
