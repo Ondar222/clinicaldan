@@ -7,7 +7,12 @@ import ArchimedAdminPanel from './ArchimedAdminPanel';
 import type { AdminCertificate, CertificateRedeemOperation, CertificateTransactionRow, StaffDashboardResponse } from '../services/certificateAdmin';
 import certificateAdminService from '../services/certificateAdmin';
 
-const StaffDashboard: React.FC = () => {
+interface StaffDashboardProps {
+  /** Встроенный режим: без полноэкранной обёртки и заголовка страницы. */
+  embedded?: boolean;
+}
+
+const StaffDashboard: React.FC<StaffDashboardProps> = ({ embedded = false }) => {
   const [appointments, setAppointments] = useState<ArchimedAppointment[]>([]);
   const [doctors, setDoctors] = useState<ArchimedDoctor[]>([]);
   const [services, setServices] = useState<ApiService[]>([]);
@@ -407,10 +412,15 @@ const StaffDashboard: React.FC = () => {
     appointmentsSafePage * APPOINTMENTS_PER_PAGE,
   );
 
+  const shellClass = embedded
+    ? ''
+    : 'min-h-screen bg-gradient-to-b from-[#fdf2f4] via-white to-[#fdf2f4] py-12';
+  const containerClass = embedded ? '' : 'container mx-auto px-4';
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#fdf2f4] via-white to-[#fdf2f4] py-12">
-        <div className="container mx-auto px-4">
+      <div className={embedded ? 'py-10' : shellClass}>
+        <div className={containerClass}>
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
             <p className="text-gray-600">Загрузка данных...</p>
@@ -422,8 +432,8 @@ const StaffDashboard: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#fdf2f4] via-white to-[#fdf2f4] py-12">
-        <div className="container mx-auto px-4">
+      <div className={embedded ? 'py-10' : shellClass}>
+        <div className={containerClass}>
           <div className="text-center">
             <h1 className="text-2xl font-bold text-red-600 mb-4">Ошибка</h1>
             <p className="text-gray-600 mb-6">{error}</p>
@@ -440,12 +450,14 @@ const StaffDashboard: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fdf2f4] via-white to-[#fdf2f4] py-12">
-      <div className="container mx-auto px-4">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-dark mb-4">Панель сотрудника</h1>
-          <p className="text-lg text-gray-600">Управление записями пациентов и данными Архимеда</p>
-        </div>
+    <div className={shellClass}>
+      <div className={containerClass}>
+        {!embedded && (
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-dark mb-4">Панель сотрудника</h1>
+            <p className="text-lg text-gray-600">Управление записями пациентов и данными Архимеда</p>
+          </div>
+        )}
 
         <ArchimedAdminPanel
           doctors={doctors}

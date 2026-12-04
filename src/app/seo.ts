@@ -102,6 +102,24 @@ export const SEO_PAGES: Record<string, SeoEntry> = {
     description:
       'Политика использования файлов cookies на сайте клиники Алдан. Информация о том, как мы используем cookies и аналогичные технологии.',
   },
+  '/login': {
+    title: 'Вход в личный кабинет — Клиника Алдан',
+    description:
+      'Вход и регистрация в личном кабинете пациента, а также вход для сотрудников клиники Алдан.',
+    noindex: true,
+  },
+  '/patient': {
+    title: 'Личный кабинет пациента — Клиника Алдан',
+    description:
+      'Личный кабинет пациента клиники Алдан: записи на приём, история посещений и данные из Archimed.',
+    noindex: true,
+  },
+  '/personal-cabinet': {
+    title: 'Панель сотрудника — Клиника Алдан',
+    description:
+      'Панель сотрудника клиники Алдан: записи пациентов, сертификаты и управление справочниками.',
+    noindex: true,
+  },
 };
 
 /**
@@ -116,7 +134,9 @@ export function pageMeta(path: string, seoPath?: string): Metadata {
   const noindex =
     seo.noindex ||
     path.startsWith('/staff') ||
-    path.startsWith('http://user.clinicaldan.ru/login') ||
+    path.startsWith('/personal-cabinet') ||
+    path.startsWith('/patient') ||
+    path.startsWith('/login') ||
     path.startsWith('/payment');
 
   return {

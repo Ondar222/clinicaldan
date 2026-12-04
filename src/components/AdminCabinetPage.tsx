@@ -21,6 +21,7 @@ import type {
   ArchimedDoctor,
 } from '../types/cms';
 import ArchimedAdminPanel from './ArchimedAdminPanel';
+import StaffDashboard from './StaffDashboard';
 
 const CERTIFICATE_PARAMS = {
   page: 1,
@@ -291,7 +292,10 @@ function LoginForm({
   );
 }
 
+type AdminTab = 'overview' | 'catalog' | 'staff';
+
 export default function AdminCabinetPage() {
+  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [session, setSession] = useState<SessionUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -668,6 +672,44 @@ export default function AdminCabinetPage() {
           </div>
         )}
 
+        <div className="mb-8 flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              activeTab === 'overview'
+                ? 'bg-primary text-white'
+                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            Обзор
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('catalog')}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              activeTab === 'catalog'
+                ? 'bg-primary text-white'
+                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            Врачи и услуги
+          </button>
+          {isManager && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('staff')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                activeTab === 'staff'
+                  ? 'bg-primary text-white'
+                  : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              Панель сотрудника
+            </button>
+          )}
+        </div>
+
         <div className={`grid grid-cols-2 ${isManager ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-4 mb-8`}>
           <StatCard label="Врачи" value={doctors.length} />
           <StatCard label="Услуги в прайсе" value={services.length} />
@@ -675,20 +717,24 @@ export default function AdminCabinetPage() {
           {isManager && <StatCard label="Сертификаты" value={certificates.length} />}
         </div>
 
-        <ArchimedAdminPanel
-          doctors={doctors}
-          services={services}
-          onRefresh={isManager ? handleRefresh : undefined}
-          isRefreshing={isRefreshing}
-          lastUpdated={archimedUpdatedAt}
-          error={null}
-          canEdit={isManager}
-          onSaveDoctor={handleSaveDoctor}
-          onDeleteDoctor={handleDeleteDoctor}
-          onSaveService={handleSaveService}
-          onDeleteService={handleDeleteService}
-        />
+        {activeTab === 'catalog' && (
+          <ArchimedAdminPanel
+            doctors={doctors}
+            services={services}
+            onRefresh={isManager ? handleRefresh : undefined}
+            isRefreshing={isRefreshing}
+            lastUpdated={archimedUpdatedAt}
+            error={null}
+            canEdit={isManager}
+            onSaveDoctor={handleSaveDoctor}
+            onDeleteDoctor={handleDeleteDoctor}
+            onSaveService={handleSaveService}
+            onDeleteService={handleDeleteService}
+          />
+        )}
 
+        {activeTab === 'overview' && (
+          <>
         <section className="bg-white rounded-lg shadow-lg overflow-hidden mb-8 mt-8">
           <div className="px-6 py-4 bg-primary text-white flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">Ближайшие записи</h2>
@@ -829,6 +875,10 @@ export default function AdminCabinetPage() {
             )}
           </section>
         )}
+          </>
+        )}
+
+        {activeTab === 'staff' && isManager && <StaffDashboard embedded />}
       </div>
     </div>
   );

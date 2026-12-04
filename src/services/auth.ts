@@ -32,6 +32,15 @@ export interface SessionLoginResponse {
   expiresAt?: string;
 }
 
+export interface PatientRegistrationInput {
+  lastName: string;
+  firstName: string;
+  middleName?: string;
+  phone: string;
+  email: string;
+  password: string;
+}
+
 const API_BASE = '/api';
 const LEGACY_TOKEN_KEY = 'auth_token';
 const LEGACY_USER_KEY = 'user_data';
@@ -133,6 +142,7 @@ class SessionAuthService {
 
   /** Вход: бекенд ставит HttpOnly-cookie и возвращает { user, expiresAt }. */
   async login(credentials: { email: string; password: string }): Promise<SessionLoginResponse> {
+    const login = credentials.email.trim();
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       credentials: 'include',
@@ -140,9 +150,47 @@ class SessionAuthService {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
+      // В поле «Email или логин» бекенд различает email и username.
+      body: JSON.stringify(
+        login.includes('@')
+          ? { email: login, password: credentials.password }
+          : { username: login, password: credentials.password },
+      ),
+    });
+
+    if (!response.ok) throw new Error(await readError(response));
+
+    const json = await response.json().catch(() => null);
+    const user = normalizeUser(json && typeof json === 'object'
+      ? (json as { user?: unknown }).user
+      : null);
+    if (!user) throw new Error('Бекенд не вернул данные пользователя');
+
+    this.clearLegacyCredentials();
+    return {
+      user,
+      expiresAt: json && typeof json === 'object'
+        ? (json as { expiresAt?: string }).expiresAt
+        : undefined,
+    };
+  }
+
+  /** Регистрация пациента: бекенд создаёт пользователя и сразу открывает сессию. */
+  async register(input: PatientRegistrationInput): Promise<SessionLoginResponse> {
+    const response = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
       body: JSON.stringify({
-        email: credentials.email.trim(),
-        password: credentials.password,
+        lastName: input.lastName.trim(),
+        firstName: input.firstName.trim(),
+        middleName: input.middleName?.trim() || undefined,
+        phone: input.phone.trim(),
+        email: input.email.trim().toLowerCase(),
+        password: input.password,
       }),
     });
 
