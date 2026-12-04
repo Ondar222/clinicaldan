@@ -24,6 +24,9 @@ export interface AdminAppointment {
   time: string;
   doctor_id: number | null;
   doctor_name: string;
+  /** Специализация врача из Archimed — помогает понять профиль приёма,
+   *  когда конкретная услуга к талону не прикреплена. */
+  doctor_specialty?: string;
   service_id: number | null;
   service_name?: string;
   room_name?: string;
@@ -32,6 +35,9 @@ export interface AdminAppointment {
   comment?: string;
   created_at?: string;
   updated_at?: string;
+  /** Предупреждение от бэкенда: изменение сохранено только в кабинете,
+   *  в Archimed применить не удалось (перенос сохранён только в админке). */
+  archimed_sync_warning?: string;
 }
 
 export interface AppointmentInput {
@@ -105,8 +111,8 @@ function asNumber(value: unknown): number | null {
 }
 
 type RawAppointment = Record<string, unknown> & {
-  docs?: Array<{ id?: number | string; name?: string }>;
-  doctor?: { id?: number | string; name?: string };
+  docs?: Array<{ id?: number | string; name?: string; type?: string }>;
+  doctor?: { id?: number | string; name?: string; type?: string };
   service?: { id?: number | string; name?: string };
 };
 
@@ -130,6 +136,7 @@ export function normalizeAppointment(raw: RawAppointment): AdminAppointment {
     time,
     doctor_id: asNumber(raw.doctor_id) ?? asNumber(doc?.id),
     doctor_name: asString(raw.doctor_name) || asString(doc?.name),
+    doctor_specialty: asString(raw.doctor_specialty) || asString(doc?.type) || undefined,
     service_id: asNumber(raw.service_id) ?? asNumber(service?.id),
     service_name:
       asString(raw.service_name) || asString(service?.name) || undefined,
@@ -140,6 +147,7 @@ export function normalizeAppointment(raw: RawAppointment): AdminAppointment {
     comment: asString(raw.comment) || asString(raw.comments) || asString(raw.info) || undefined,
     created_at: asString(raw.created_at) || asString(raw.creation_datetime) || undefined,
     updated_at: asString(raw.updated_at) || asString(raw.update_datetime) || undefined,
+    archimed_sync_warning: asString(raw.archimed_sync_warning) || undefined,
   };
 }
 

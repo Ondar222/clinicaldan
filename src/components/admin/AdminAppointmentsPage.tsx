@@ -73,6 +73,9 @@ function AppointmentEditor({
     comment: initial?.comment ?? '',
   });
   const [validation, setValidation] = useState<string | null>(null);
+  // Для записей Archimed услугу менять нельзя: API v5 не имеет методов записи
+  // talonservices — остаётся только просмотр (данные ведёт регистратура в МИС).
+  const isArchimed = initial?.source === 'archimed';
 
   const groups = useMemo(() => {
     const map = new Map<string, { id: number; name: string; services: ApiService[] }>();
@@ -202,8 +205,20 @@ function AppointmentEditor({
               ))}
             </Select>
           </Field>
-          <Field label="Услуга" htmlFor="appt-service" hint="Справочник Archimed.">
-            <Select id="appt-service" value={form.service_id} onChange={(event) => set('service_id', event.target.value)}>
+          <Field
+            label="Услуга"
+            htmlFor="appt-service"
+            hint={
+              isArchimed
+                ? 'Сохранится в кабинете: в Archimed услугу меняет только регистратура (API v5 это не позволяет).'
+                : 'Справочник Archimed.'
+            }
+          >
+            <Select
+              id="appt-service"
+              value={form.service_id}
+              onChange={(event) => set('service_id', event.target.value)}
+            >
               <option value="">Не выбрана</option>
               {groups.map((group) => (
                 <optgroup key={group.id} label={group.name}>
@@ -249,6 +264,7 @@ export default function AdminAppointmentsPage() {
   const [error, setError] = useState<string | null>(null);
   const [fallback, setFallback] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
   const [editor, setEditor] = useState<{ mode: 'create' } | { mode: 'edit'; appointment: AdminAppointment } | null>(null);
   const [editorError, setEditorError] = useState<string | null>(null);
@@ -332,7 +348,7 @@ export default function AdminAppointmentsPage() {
       .filter((row) => {
         if (statusFilter && String(row.status_id) !== statusFilter) return false;
         if (!needle) return true;
-        return [row.patient_name, row.patient_phone, row.doctor_name, row.service_name, String(row.id)]
+        return [row.patient_name, row.patient_phone, row.doctor_name, row.doctor_specialty, row.service_name, String(row.id)]
           .join(' ')
           .toLowerCase()
           .includes(needle);
@@ -363,8 +379,11 @@ export default function AdminAppointmentsPage() {
         await adminAppointmentsService.create(input);
         setNotice(`Запись для ${input.patient_name} создана.`);
       } else {
-        await adminAppointmentsService.update(editor.appointment.id, input);
+        const updated = await adminAppointmentsService.update(editor.appointment.id, input);
         setNotice(`Запись №${editor.appointment.id} обновлена.`);
+        // Бэкенд мог сохранить изменение только локально (Archimed отклонил) —
+        // показываем жёлтое предупреждение из archimed_sync_warning.
+        if (updated.archimed_sync_warning) setWarning(updated.archimed_sync_warning);
       }
       setEditor(null);
       await load(true);
@@ -468,6 +487,11 @@ export default function AdminAppointmentsPage() {
       {notice && (
         <Alert tone="success" className="mb-4" onClose={() => setNotice(null)}>
           {notice}
+        </Alert>
+      )}
+      {warning && (
+        <Alert tone="warning" className="mb-4" onClose={() => setWarning(null)}>
+          {warning}
         </Alert>
       )}
       {error && (
@@ -592,12 +616,23 @@ export default function AdminAppointmentsPage() {
                       </td>
                       <td className="px-4 py-3 text-gray-700">
                         {appointment.doctor_name || '—'}
+                        {appointment.doctor_specialty && (
+                          <div className="text-xs text-gray-500">{appointment.doctor_specialty}</div>
+                        )}
                         {appointment.room_name && (
                           <div className="text-xs text-gray-400">Каб. {appointment.room_name}</div>
                         )}
                       </td>
-                      <td className="max-w-[220px] px-4 py-3 text-gray-600">
-                        <span className="line-clamp-2">{appointment.service_name || 'Не указана'}</span>
+                      <td className="max-w-[220px] px-4 py-3">
+                        <span
+                          className={`line-clamp-2 ${
+                            appointment.service_id == null
+                              ? 'italic text-gray-400'
+                              : 'text-gray-600'
+                          }`}
+                        >
+                          {appointment.service_name || 'Не указана'}
+                        </span>
                       </td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>
