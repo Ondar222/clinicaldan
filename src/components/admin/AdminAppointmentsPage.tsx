@@ -586,16 +586,15 @@ export default function AdminAppointmentsPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
                 <tr>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Дата и время</th>
-                  <th className="px-4 py-3 font-medium">Пациент</th>
-                  <th className="px-4 py-3 font-medium">Врач</th>
-                  <th className="px-4 py-3 font-medium">Услуга</th>
-                  <th className="px-4 py-3 font-medium">Статус</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">№</th>
-                  {isManager && <th className="whitespace-nowrap px-4 py-3 font-medium">Действия</th>}
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Запись</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Пациент</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium sm:table-cell sm:px-3">Врач</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium md:table-cell sm:px-3">Услуга</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Статус</th>
+                  {isManager && <th className="px-2.5 py-2.5 text-right font-medium sm:px-3">Действия</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -603,18 +602,19 @@ export default function AdminAppointmentsPage() {
                   const status = appointmentStatusMeta(appointment.status_id, appointment.status_name);
                   return (
                     <tr key={appointment.id} className="align-top hover:bg-gray-50">
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="font-semibold text-dark">{formatDateShort(appointment.date)}</div>
-                        <div className="text-xs text-gray-500">{formatTime(appointment.time)}</div>
+                      <td className="px-2.5 py-2.5 sm:px-3">
+                        <div className="font-semibold whitespace-nowrap text-dark">{formatDateShort(appointment.date)}</div>
+                        <div className="text-xs whitespace-nowrap text-gray-500">{formatTime(appointment.time)}</div>
+                        <div className="font-mono text-[10px] text-gray-400">№{appointment.id}</div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="min-w-[120px] px-2.5 py-2.5 sm:min-w-[140px] sm:px-3">
                         <div className="font-medium text-gray-900">{appointment.patient_name || '—'}</div>
                         <div className="text-xs text-gray-500">{appointment.patient_phone || '—'}</div>
                         {appointment.patient_email && (
-                          <div className="text-xs text-gray-400">{appointment.patient_email}</div>
+                          <div className="truncate text-xs text-gray-400">{appointment.patient_email}</div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-gray-700">
+                      <td className="hidden min-w-[140px] px-2.5 py-2.5 text-gray-700 sm:table-cell sm:min-w-[160px] sm:px-3">
                         {appointment.doctor_name || '—'}
                         {appointment.doctor_specialty && (
                           <div className="text-xs text-gray-500">{appointment.doctor_specialty}</div>
@@ -623,7 +623,7 @@ export default function AdminAppointmentsPage() {
                           <div className="text-xs text-gray-400">Каб. {appointment.room_name}</div>
                         )}
                       </td>
-                      <td className="max-w-[220px] px-4 py-3">
+                      <td className="hidden min-w-[120px] px-2.5 py-2.5 md:table-cell md:max-w-[180px] sm:px-3">
                         <span
                           className={`line-clamp-2 ${
                             appointment.service_id == null
@@ -634,26 +634,21 @@ export default function AdminAppointmentsPage() {
                           {appointment.service_name || 'Не указана'}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>
+                      <td className="px-2.5 py-2.5 sm:px-3">
+                        <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${status.className}`}>
                           {status.label}
                         </span>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="font-mono text-xs text-gray-500">{appointment.id}</div>
                         <span
-                          className={`mt-1 inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                            appointment.source === 'local'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-gray-100 text-gray-600'
+                          className={`mt-1 inline-flex whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                            appointment.source === 'local' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-600'
                           }`}
                         >
                           {appointment.source === 'local' ? 'Локальная' : 'Archimed'}
                         </span>
                       </td>
                       {isManager && (
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <div className="flex gap-1.5">
+                        <td className="px-2.5 py-2.5 text-right sm:px-3">
+                          <div className="flex flex-wrap justify-end gap-1">
                             <Button size="sm" onClick={() => openEdit(appointment)}>Изменить</Button>
                             <Button
                               size="sm"

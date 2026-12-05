@@ -308,49 +308,49 @@ export default function AdminServicesPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Услуга</th>
-                  <th className="px-4 py-3 font-medium">Группа</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Код</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Цена</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Срочная</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Мин</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Сайт</th>
-                  {isManager && <th className="whitespace-nowrap px-4 py-3 font-medium">Действия</th>}
+                  <th className="min-w-[140px] px-2.5 py-2.5 font-medium sm:min-w-[180px] sm:px-3">Услуга</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium lg:table-cell sm:px-3">Группа</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium md:table-cell sm:px-3">Код</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Цена</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium md:table-cell sm:px-3">Срочная</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium lg:table-cell sm:px-3">Мин</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Сайт</th>
+                  {isManager && <th className="px-2.5 py-2.5 text-right font-medium sm:px-3">Действия</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {visible.map((service) => (
                   <tr key={service.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
+                    <td className="px-2.5 py-2.5 sm:px-3">
                       <div className="font-medium text-gray-900">{service.name || '—'}</div>
                       {service.altname && (
                         <div className="text-xs text-gray-500">{service.altname}</div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-600">{service.group_name || '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-500">
+                    <td className="hidden px-2.5 py-2.5 text-gray-600 lg:table-cell sm:px-3">{service.group_name || '—'}</td>
+                    <td className="hidden whitespace-nowrap px-2.5 py-2.5 font-mono text-xs text-gray-500 md:table-cell sm:px-3">
                       {service.code || '—'}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 font-medium text-gray-900">
+                    <td className="whitespace-nowrap px-2.5 py-2.5 font-medium text-gray-900 sm:px-3">
                       {formatMoney(service.base_cost)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">
+                    <td className="hidden whitespace-nowrap px-2.5 py-2.5 text-gray-600 md:table-cell sm:px-3">
                       {service.cito_cost ? formatMoney(service.cito_cost) : '—'}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">
+                    <td className="hidden whitespace-nowrap px-2.5 py-2.5 text-gray-600 lg:table-cell sm:px-3">
                       {service.duration || '—'}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3">
+                    <td className="whitespace-nowrap px-2.5 py-2.5 sm:px-3">
                       <Badge tone={service.price_web_visible === false ? 'gray' : 'green'}>
                         {service.price_web_visible === false ? 'Скрыта' : 'На сайте'}
                       </Badge>
                     </td>
                     {isManager && (
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="flex gap-1.5">
+                      <td className="px-2.5 py-2.5 text-right sm:px-3">
+                        <div className="flex flex-wrap justify-end gap-1">
                           <Button size="sm" onClick={() => openEdit(service)}>Изменить</Button>
                           <Button
                             size="sm"

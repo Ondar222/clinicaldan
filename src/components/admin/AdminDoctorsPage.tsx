@@ -253,24 +253,22 @@ export default function AdminDoctorsPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
                 <tr>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Фото</th>
-                  <th className="px-4 py-3 font-medium">ФИО</th>
-                  <th className="px-4 py-3 font-medium">Специальность</th>
-                  <th className="px-4 py-3 font-medium">Отделение</th>
-                  <th className="px-4 py-3 font-medium">Категория</th>
-                  <th className="px-4 py-3 font-medium">Телефон</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">ID</th>
-                  {isManager && <th className="whitespace-nowrap px-4 py-3 font-medium">Действия</th>}
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Фото</th>
+                  <th className="min-w-[140px] px-2.5 py-2.5 font-medium sm:min-w-[160px] sm:px-3">ФИО</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium md:table-cell sm:px-3">Отделение</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium lg:table-cell sm:px-3">Категория</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium lg:table-cell sm:px-3">Телефон</th>
+                  {isManager && <th className="px-2.5 py-2.5 text-right font-medium sm:px-3">Действия</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {visible.map((doctor) => (
                   <tr key={doctor.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
-                      <div className="h-12 w-12 overflow-hidden rounded-full border border-gray-200 bg-gray-100">
+                    <td className="px-2.5 py-2.5 sm:px-3">
+                      <div className="h-10 w-10 overflow-hidden rounded-full border border-gray-200 bg-gray-100">
                         {doctorPhotoUrl(doctor) ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -286,22 +284,21 @@ export default function AdminDoctorsPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-2.5 py-2.5 sm:px-3">
                       <div className="font-medium text-gray-900">{doctorFullName(doctor) || '—'}</div>
+                      <div className="text-xs text-gray-500">{doctor.type || '—'}</div>
                       {doctor.types && doctor.types.length > 0 && (
-                        <div className="mt-0.5 text-xs text-gray-500">
+                        <div className="mt-0.5 text-[11px] text-gray-400">
                           {doctor.types.map((type) => type.name).join(', ')}
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{doctor.type || '—'}</td>
-                    <td className="px-4 py-3 text-gray-600">{doctor.branch || '—'}</td>
-                    <td className="px-4 py-3 text-gray-600">{doctor.category || '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">{doctor.phone || '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-400">{doctor.id}</td>
+                    <td className="hidden px-2.5 py-2.5 text-gray-600 md:table-cell sm:px-3">{doctor.branch || '—'}</td>
+                    <td className="hidden px-2.5 py-2.5 text-gray-600 lg:table-cell sm:px-3">{doctor.category || '—'}</td>
+                    <td className="hidden whitespace-nowrap px-2.5 py-2.5 text-gray-600 lg:table-cell sm:px-3">{doctor.phone || '—'}</td>
                     {isManager && (
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="flex gap-1.5">
+                      <td className="px-2.5 py-2.5 text-right sm:px-3">
+                        <div className="flex flex-wrap justify-end gap-1">
                           <Button size="sm" onClick={() => openEdit(doctor)}>Изменить</Button>
                           <Button
                             size="sm"

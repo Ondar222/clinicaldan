@@ -216,13 +216,13 @@ export default function AdminOverviewPage() {
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
                   <tr>
-                    <th className="px-5 py-2.5 font-medium">Время</th>
-                    <th className="px-5 py-2.5 font-medium">Пациент</th>
-                    <th className="px-5 py-2.5 font-medium">Врач</th>
-                    <th className="px-5 py-2.5 font-medium">Статус</th>
+                    <th className="px-3 py-2.5 font-medium">Время</th>
+                    <th className="min-w-[110px] px-3 py-2.5 font-medium sm:min-w-[140px]">Пациент</th>
+                    <th className="hidden min-w-[120px] px-3 py-2.5 font-medium sm:table-cell sm:min-w-[150px]">Врач</th>
+                    <th className="px-3 py-2.5 font-medium">Статус</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -230,14 +230,14 @@ export default function AdminOverviewPage() {
                     const status = appointmentStatusMeta(appointment.status_id, appointment.status_name);
                     return (
                       <tr key={appointment.id} className="hover:bg-gray-50">
-                        <td className="whitespace-nowrap px-5 py-3 font-semibold text-dark">{formatTime(appointment.time)}</td>
-                        <td className="px-5 py-3">
+                        <td className="whitespace-nowrap px-3 py-2.5 font-semibold text-dark">{formatTime(appointment.time)}</td>
+                        <td className="px-3 py-2.5">
                           <div className="font-medium text-gray-900">{appointment.patient_name || '—'}</div>
                           <div className="text-xs text-gray-500">{appointment.patient_phone || '—'}</div>
                         </td>
-                        <td className="px-5 py-3 text-gray-700">{appointment.doctor_name || '—'}</td>
-                        <td className="px-5 py-3">
-                          <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>
+                        <td className="hidden px-3 py-2.5 text-gray-700 sm:table-cell">{appointment.doctor_name || '—'}</td>
+                        <td className="px-3 py-2.5">
+                          <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${status.className}`}>
                             {status.label}
                           </span>
                         </td>
@@ -292,13 +292,13 @@ export default function AdminOverviewPage() {
             <EmptyState title="Сертификатов пока нет" />
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
                   <tr>
-                    <th className="px-5 py-2.5 font-medium">Номер</th>
-                    <th className="px-5 py-2.5 font-medium">Клиент</th>
-                    <th className="px-5 py-2.5 font-medium">Остаток</th>
-                    <th className="px-5 py-2.5 font-medium">Статус</th>
+                    <th className="px-3 py-2.5 font-medium">Код</th>
+                    <th className="min-w-[100px] px-3 py-2.5 font-medium sm:min-w-[130px]">Владелец</th>
+                    <th className="hidden whitespace-nowrap px-3 py-2.5 font-medium sm:table-cell">Остаток</th>
+                    <th className="px-3 py-2.5 font-medium">Статус</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -306,13 +306,13 @@ export default function AdminOverviewPage() {
                     const status = certificateStatusMeta(certificate.status);
                     return (
                       <tr key={certificate.code} className="hover:bg-gray-50">
-                        <td className="px-5 py-3 font-mono text-xs font-medium text-dark">{certificate.code}</td>
-                        <td className="px-5 py-3 text-gray-700">{certificate.customerName || '—'}</td>
-                        <td className="whitespace-nowrap px-5 py-3 text-gray-700">
+                        <td className="px-3 py-2.5 font-mono text-xs font-medium text-dark">{certificate.code}</td>
+                        <td className="px-3 py-2.5 text-gray-700">{certificate.customerName || '—'}</td>
+                        <td className="hidden whitespace-nowrap px-3 py-2.5 text-gray-700 sm:table-cell">
                           {formatMoney(certificate.remainingAmount)} из {formatMoney(certificate.nominalAmount)}
                         </td>
-                        <td className="px-5 py-3">
-                          <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>
+                        <td className="px-3 py-2.5">
+                          <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${status.className}`}>
                             {status.label}
                           </span>
                         </td>

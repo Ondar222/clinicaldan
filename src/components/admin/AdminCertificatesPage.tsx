@@ -403,17 +403,17 @@ export default function AdminCertificatesPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Номер</th>
-                  <th className="px-4 py-3 font-medium">Клиент</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Номинал</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Остаток</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Статус</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Оплата</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Создан</th>
-                  <th className="whitespace-nowrap px-4 py-3 font-medium">Действия</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Код</th>
+                  <th className="min-w-[110px] px-2.5 py-2.5 font-medium sm:min-w-[140px] sm:px-3">Владелец</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium md:table-cell sm:px-3">Номинал</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Остаток</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-3">Статус</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium lg:table-cell sm:px-3">Оплата</th>
+                  <th className="hidden px-2.5 py-2.5 font-medium xl:table-cell sm:px-3">Создан</th>
+                  <th className="px-2.5 py-2.5 text-right font-medium sm:px-3">Действия</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -427,7 +427,7 @@ export default function AdminCertificatesPage() {
                   const disabled = certificate.status === 'used' || certificate.status === 'expired';
                   return (
                     <tr key={certificate.code} className="align-top hover:bg-gray-50">
-                      <td className="whitespace-nowrap px-4 py-3">
+                      <td className="px-2.5 py-2.5 sm:px-3">
                         <button
                           type="button"
                           onClick={() => void openHistory(certificate)}
@@ -436,31 +436,31 @@ export default function AdminCertificatesPage() {
                           {certificate.code}
                         </button>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-2.5 py-2.5 sm:px-3">
                         <div className="font-medium text-gray-900">{certificate.customerName || '—'}</div>
                         <div className="text-xs text-gray-500">{certificate.customerPhone || ''}</div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-gray-700">
+                      <td className="hidden whitespace-nowrap px-2.5 py-2.5 text-gray-700 md:table-cell sm:px-3">
                         {formatMoney(certificate.nominalAmount)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-medium text-gray-900">
+                      <td className="whitespace-nowrap px-2.5 py-2.5 font-medium text-gray-900 sm:px-3">
                         {formatMoney(certificate.remainingAmount)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>
+                      <td className="px-2.5 py-2.5 sm:px-3">
+                        <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${status.className}`}>
                           {status.label}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3">
+                      <td className="hidden px-2.5 py-2.5 lg:table-cell sm:px-3">
                         <Badge tone={bank.className.includes('green') ? 'green' : bank.className.includes('amber') ? 'amber' : bank.className.includes('red') ? 'red' : 'slate'}>
                           {bank.label}
                         </Badge>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500">
+                      <td className="hidden whitespace-nowrap px-2.5 py-2.5 text-xs text-gray-500 xl:table-cell sm:px-3">
                         {formatDateShort(certificate.createdAt)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="flex flex-wrap gap-1.5">
+                      <td className="px-2.5 py-2.5 text-right sm:px-3">
+                        <div className="flex flex-wrap justify-end gap-1">
                           <Button
                             size="sm"
                             variant="primary"

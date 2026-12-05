@@ -162,12 +162,6 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     (item) =>
       (!item.managerOnly || isManager) && (!item.adminOnly || isAdmin),
   );
-  const initials = (session.name || session.email || '?')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
 
   const handleLogout = async () => {
     await authService.logout();
@@ -182,9 +176,15 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             <aside className="lg:w-60 lg:shrink-0">
               <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm lg:sticky lg:top-4 lg:p-4">
                 <div className="flex items-center justify-between gap-2 lg:block">
-                  <Link href="/personal-cabinet" className="block min-w-0">
-                    <span className="block truncate text-sm font-bold text-dark">Клиника Алдан</span>
-                    <span className="block text-xs text-gray-500">Панель сотрудника</span>
+                  <Link href="/personal-cabinet" className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/Logo.png" alt="" className="h-full w-full object-contain" />
+                    </span>
+                    <span className="block min-w-0">
+                      <span className="block truncate text-sm font-bold text-dark">Клиника Алдан</span>
+                      <span className="block text-xs text-gray-500">Панель сотрудника</span>
+                    </span>
                   </Link>
                   <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600 lg:hidden">
                     {roleLabel(session.role)}
@@ -214,28 +214,35 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                   })}
                 </nav>
 
-                <div className="mt-5 hidden border-t border-gray-200 pt-4 lg:block">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                      {initials || '?'}
+                <div className="mt-5 hidden border-t border-gray-100 pt-4 lg:block">
+                  <div className="flex items-center gap-2.5 rounded-lg bg-gray-50 p-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/Logo.png" alt="" className="h-full w-full object-contain" />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-dark">{session.name}</p>
                       <p className="truncate text-xs text-gray-500">{roleLabel(session.role)}</p>
                     </div>
                   </div>
-                  <div className="mt-3 flex flex-col gap-1">
+                  <div className="mt-2 flex flex-col gap-0.5">
                     <Link
                       href="/"
-                      className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100"
+                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
                     >
-                      ← Вернуться на сайт
+                      <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                      </svg>
+                      Вернуться на сайт
                     </Link>
                     <button
                       type="button"
                       onClick={() => void handleLogout()}
-                      className="rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-red-600 hover:bg-red-50"
+                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
                     >
+                      <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                      </svg>
                       Выйти из аккаунта
                     </button>
                   </div>
